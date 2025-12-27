@@ -1,0 +1,93 @@
+SELECT        SUM(sut_lt) / COUNT(sut_lt) AS Expr1
+FROM            alinan_sut
+
+----------------------------------------------------------------------------------------
+
+SELECT        TOP (200) sut_id, musteri_kodu, sut_fiyat, sut_lt, sut_tutar, tarih
+FROM            alinan_sut AS alinan_sut_1
+WHERE        (sut_lt <
+                             (SELECT        SUM(sut_lt) / COUNT(sut_lt) AS Expr1
+                               FROM            alinan_sut AS alinan_sut))
+
+----------------------------------------------------------------------------------------
+
+SELECT        sut_id, musteri_kodu, sut_fiyat, sut_lt, sut_tutar, tarih
+FROM            alinan_sut
+WHERE        (musteri_kodu = 229)
+
+----------------------------------------------------------------------------------------
+
+SELECT        musteri_kodu, SUM(sut_lt) AS Expr1
+FROM            alinan_sut
+WHERE        (musteri_kodu = 229)	
+GROUP BY musteri_kodu
+
+----------------------------------------------------------------------------------------
+
+
+SELECT        musteri_kodu, SUM(sut_lt) AS Expr1
+FROM            alinan_sut
+GROUP BY musteri_kodu
+
+---------------------------------------------------------------------------------------
+
+SELECT        alinan_sut.musteri_kodu, alinan_sut.sut_tutar, verilen_urun.urun_tutar
+FROM            alinan_sut INNER JOIN
+                         verilen_urun ON alinan_sut.musteri_kodu = verilen_urun.musteri_kodu
+
+
+---------------------------------------------------------------------------------------
+
+SELECT        alinan_sut.musteri_kodu, SUM(alinan_sut.sut_tutar) AS Expr1, SUM(verilen_urun.urun_tutar) AS Expr2
+FROM            alinan_sut INNER JOIN
+                         verilen_urun ON alinan_sut.musteri_kodu = verilen_urun.musteri_kodu
+GROUP BY alinan_sut.musteri_kodu
+ORDER BY alinan_sut.musteri_kodu DESC
+
+
+----------------------------------------------------------------------------------------
+
+SELECT        musteri_kodu, SUM(sut_lt) AS ali
+FROM            alinan_sut
+GROUP BY musteri_kodu
+
+
+-----------------------------------------------------------------------------------------
+
+SELECT        AVG(A) 
+FROM            (SELECT        musteri_kodu, SUM(sut_lt) AS A
+                          FROM            alinan_sut
+                          GROUP BY musteri_kodu) AS derivedtbl_1
+
+-----------------------------------------------------------------------------------------
+
+CREATE PROCEDURE ayliksuthesabi(
+
+@tarih1 DATETIME
+@tarih2 DATETIME)
+AS
+BEGIN
+
+SELECT SUM(sut_tutar)
+FROM alinan_sut
+WHERE (tarih BETWEEN 2014-12-01 AND 2014-12-30)
+END
+GO
+
+
+-------------------------------------------------------------------------------------------
+
+exec ayliksuthesabi '2014-11-01','2014-12-01'
+
+
+------------------------------------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+
